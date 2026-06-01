@@ -1,42 +1,73 @@
 # API Biblioteca
 
-Projeto desenvolvido utilizando FastAPI para gerenciamento simples de autores e livros.
+Projeto desenvolvido com FastAPI para gerenciamento de autores e livros, utilizando banco de dados SQLite, SQLAlchemy para mapeamento ORM e Alembic para controle de migrações.
 
-## Tecnologias utilizadas
+## Tecnologias Utilizadas
 
-- Python
-- FastAPI
-- Poetry
-- Uvicorn
+* Python
+* FastAPI
+* Poetry
+* Uvicorn
+* SQLAlchemy
+* SQLite
+* Alembic
+
+## Estrutura do Projeto
+
+```txt
+app/
+├── core/
+├── models/
+├── routers/
+├── schemas/
+├── main.py
+
+alembic/
+alembic.ini
+```
 
 ## Funcionalidades
 
-- Cadastro de autores
-- Listagem de autores
-- Atualização de autores
-- Remoção de autores
+### Autores
 
-- Cadastro de livros
-- Listagem de livros
-- Atualização de livros
-- Remoção de livros
+* Cadastro de autores
+* Listagem de autores
+* Atualização de autores
+* Remoção de autores
 
-## Como executar
+### Livros
 
-Instale as dependências:
+* Cadastro de livros
+* Listagem de livros
+* Atualização de livros
+* Remoção de livros
+
+## Banco de Dados
+
+O projeto utiliza SQLite como banco de dados local e SQLAlchemy para manipulação dos dados.
+
+As migrações do banco são gerenciadas pelo Alembic.
+
+## Como Executar
+
+Instalar as dependências:
 
 ```bash
 python -m poetry install
 ```
 
-Execute o projeto:
+Executar a aplicação:
 
 ```bash
 python -m poetry run uvicorn app.main:app --reload
 ```
 
-Acesse:
+Acessar a documentação:
 
 ```txt
 http://127.0.0.1:8000/docs
 ```
+
+## Autor
+
+Projeto acadêmico desenvolvido para a disciplina de Desenvolvimento de APIs com FastAPI.

@@ -1,68 +1,40 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
 
-from app.schemas.livro import Livro
+from app.core.database import SessionLocal
+from app.models.livro import Livro
+from app.schemas.livro import LivroCriar, LivroResposta
 
 router = APIRouter(
     prefix="/livros",
     tags=["Livros"]
 )
 
-# Banco de dados fake
-livros = []
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
 
 
-@router.get("/")
-def listar_livros():
-    return livros
+@router.get("/", response_model=list[LivroResposta])
+def listar_livros(db: Session = Depends(get_db)):
+    return db.query(Livro).all()
 
 
-@router.post("/")
-def criar_livro(livro: Livro):
-    livros.append(livro)
+@router.post("/", response_model=LivroResposta)
+def criar_livro(livro: LivroCriar, db: Session = Depends(get_db)):
+    novo_livro = Livro(
+        titulo=livro.titulo,
+        paginas=livro.paginas,
+        disponivel=livro.disponivel,
+        autor_id=livro.autor_id
+    )
 
-    return {
-        "mensagem": "Livro cadastrado com sucesso",
-        "livro": livro
-    }
+    db.add(novo_livro)
+    db.commit()
+    db.refresh(novo_livro)
 
-
-@router.get("/{livro_id}")
-def buscar_livro(livro_id: int):
-    for livro in livros:
-        if livro.id == livro_id:
-            return livro
-
-    return {
-        "erro": "Livro não encontrado"
-    }
-
-
-@router.put("/{livro_id}")
-def atualizar_livro(livro_id: int, novo_livro: Livro):
-    for index, livro in enumerate(livros):
-        if livro.id == livro_id:
-            livros[index] = novo_livro
-
-            return {
-                "mensagem": "Livro atualizado com sucesso",
-                "livro": novo_livro
-            }
-
-    return {
-        "erro": "Livro não encontrado"
-    }
-
-
-@router.delete("/{livro_id}")
-def deletar_livro(livro_id: int):
-    for livro in livros:
-        if livro.id == livro_id:
-            livros.remove(livro)
-
-            return {
-                "mensagem": "Livro removido com sucesso"
-            }
-
-    return {
-        "erro": "Livro não encontrado"
-    }
+    return novo_livro

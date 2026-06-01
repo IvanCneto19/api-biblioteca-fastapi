@@ -1,68 +1,39 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
 
-from app.schemas.autor import Autor
+from app.core.database import SessionLocal
+from app.models.autor import Autor
+from app.schemas.autor import AutorCriar, AutorResposta
 
 router = APIRouter(
     prefix="/autores",
     tags=["Autores"]
 )
 
-# Banco de dados fake
-autores = []
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
 
 
-@router.get("/")
-def listar_autores():
-    return autores
+@router.get("/", response_model=list[AutorResposta])
+def listar_autores(db: Session = Depends(get_db)):
+    return db.query(Autor).all()
 
 
-@router.post("/")
-def criar_autor(autor: Autor):
-    autores.append(autor)
+@router.post("/", response_model=AutorResposta)
+def criar_autor(autor: AutorCriar, db: Session = Depends(get_db)):
+    novo_autor = Autor(
+        nome=autor.nome,
+        idade=autor.idade,
+        nacionalidade=autor.nacionalidade
+    )
 
-    return {
-        "mensagem": "Autor cadastrado com sucesso",
-        "autor": autor
-    }
+    db.add(novo_autor)
+    db.commit()
+    db.refresh(novo_autor)
 
-
-@router.get("/{autor_id}")
-def buscar_autor(autor_id: int):
-    for autor in autores:
-        if autor.id == autor_id:
-            return autor
-
-    return {
-        "erro": "Autor não encontrado"
-    }
-
-
-@router.put("/{autor_id}")
-def atualizar_autor(autor_id: int, novo_autor: Autor):
-    for index, autor in enumerate(autores):
-        if autor.id == autor_id:
-            autores[index] = novo_autor
-
-            return {
-                "mensagem": "Autor atualizado com sucesso",
-                "autor": novo_autor
-            }
-
-    return {
-        "erro": "Autor não encontrado"
-    }
-
-
-@router.delete("/{autor_id}")
-def deletar_autor(autor_id: int):
-    for autor in autores:
-        if autor.id == autor_id:
-            autores.remove(autor)
-
-            return {
-                "mensagem": "Autor removido com sucesso"
-            }
-
-    return {
-        "erro": "Autor não encontrado"
-    }
+    return novo_autor

@@ -1,8 +1,18 @@
 from pydantic import BaseModel
 
 
-class Autor(BaseModel):
-    id: int
+class AutorBase(BaseModel):
     nome: str
     idade: int
     nacionalidade: str
+
+
+class AutorCriar(AutorBase):
+    pass
+
+
+class AutorResposta(AutorBase):
+    id: int
+
+    class Config:
+        from_attributes = True
